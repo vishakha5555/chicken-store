@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chicken Hotel — Menu Card</title>
+  <style>
+    :root{--accent:#ff6b35;--muted:#6b7280;--card:#ffffff;--bg:#f6f7fb}
+    *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);color:#111}
+    .container{max-width:1100px;margin:32px auto;padding:24px}
+
+    .header{display:flex;gap:20px;align-items:center}
+    .logo{width:120px;height:120px;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(17,24,39,0.08)}
+    .logo img{width:100%;height:100%;object-fit:cover}
+    .title{flex:1}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:6px 0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:22px;margin-top:20px}
+
+    /* menu card */
+    .menu-card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(2,6,23,0.06);}
+    .menu-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+    .menu-item{display:flex;gap:12px;padding:12px;border-radius:12px;align-items:center;background:linear-gradient(180deg,#fff,#fff);transition:transform .12s}
+    .menu-item:hover{transform:translateY(-4px)}
+    .thumb{width:84px;height:84px;border-radius:10px;overflow:hidden;flex-shrink:0}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .meta{flex:1}
+    .meta h3{margin:0;font-size:16px}
+    .meta p{margin:4px 0;color:var(--muted);font-size:13px}
+    .controls{text-align:right}
+    .price{font-weight:700;margin-bottom:6px}
+    .options{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+    .qty{display:flex;gap:6px;align-items:center}
+    .qty button{padding:6px 8px;border-radius:8px;border:1px solid #e6e9ef;background:#fff;cursor:pointer}
+    .select{padding:6px;border-radius:8px;border:1px solid #e6e9ef;background:#fff}
+
+    /* sidebar */
+    .sidebar{position:sticky;top:24px;background:linear-gradient(180deg,#fff,#fbfdff);padding:18px;border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+    .section{margin-bottom:14px}
+    .section h4{margin:0 0 8px 0}
+    .summary{background:#f8fafc;padding:12px;border-radius:10px}
+    .line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .total{font-weight:800;font-size:18px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;border:none;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--accent);border:1px solid rgba(17,24,39,0.06)}
+
+    /* seat booking modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);padding:20px;visibility:hidden;opacity:0;transition:opacity .15s}
+    .modal.open{visibility:visible;opacity:1}
+    .modal-card{background:#fff;padding:18px;border-radius:12px;max-width:520px;width:100%}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.logo{display:none}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <!-- Replace `menu-photo.jpg` with your uploaded photo file name -->
+        <img src="menu-photo.jpg" alt="Hotel logo / photo" />
+      </div>
+      <div class="title">
+        <h1>Chicken Hotel — Signature Menu</h1>
+        <p class="lead">Delicious homestyle chicken dishes • Online delivery & seat booking • First online order: FREE delivery</p>
+      </div>
+      <div>
+        <button class="btn" onclick="openSeatModal()">Book a Seat</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="menu-card" id="menu">
+        <!-- Menu Items will be injected by JavaScript for easy editing -->
+      </div>
+
+      <aside class="sidebar">
+        <div class="section">
+          <h4>Delivery & Payment</h4>
+          <label><input type="checkbox" id="onlineDelivery" checked> Online Delivery to doorstep</label><br>
+          <label><input type="checkbox" id="firstOrderFree" checked disabled> First online order: FREE delivery</label>
+          <div style="margin-top:8px">
+            <label><input type="radio" name="pay" value="online" checked> Pay Online</label><br>
+            <label><input type="radio" name="pay" value="cash"> Cash on Delivery</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h4>Billing Summary</h4>
+          <div class="summary" id="summary">
+            <div class="line"><span>Items</span><span id="itemsCount">0</span></div>
+            <div class="line"><span>Subtotal</span><span id="subtotal">₹0.00</span></div>
+            <div class="line"><span>Delivery</span><span id="deliveryCharge">₹0.00</span></div>
+            <div class="line"><span>Tax (5%)</span><span id="tax">₹0.00</span></div>
+            <div class="line total"><span>Total</span><span id="total">₹0.00</span></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h4>Place Order</h4>
+          <div id="paymentFields"></div>
+          <div style="margin-top:8px">
+            <button class="btn" onclick="placeOrder()">Place Order</button>
+            <button class="btn secondary" onclick="resetCart()">Reset</button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer>Tip: Click quantity + choose Half/Full sizes. Half = smaller portion & cheaper. Enjoy your meal!</footer>
+  </div>
+
+  <!-- Seat booking modal -->
+  <div id="seatModal" class="modal">
+    <div class="modal-card">
+      <h3>Book a Seat</h3>
+      <p>Reserve a table quickly — we'll hold it for 30 minutes.</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="nameBooking" placeholder="Your name" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef">
+        <input id="phoneBooking" placeholder="Phone" style="width:140px;padding:8px;border-radius:8px;border:1px solid #e6e9ef">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="dateBooking" type="datetime-local" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef">
+        <select id="peopleBooking" class="select"><option>1 person</option><option>2 people</option><option>3 people</option><option>4 people</option><option>5 people</option></select>
+      </div>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn secondary" onclick="closeSeatModal()">Cancel</button>
+        <button class="btn" onclick="confirmBooking()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample menu data — change to match your photo/menu
+    const menuData = [
+      {id:1,name:'Classic Butter Chicken',desc:'Rich tomato & butter gravy',img:'https://images.unsplash.com/photo-1604908177522-6e4b5a9f12ad',priceFull:320,priceHalf:180},
+      {id:2,name:'Tandoori Chicken',desc:'Smoky tandoor-roasted',img:'https://images.unsplash.com/photo-1606755962778-7d3a8cc6a5a0',priceFull:380,priceHalf:210},
+      {id:3,name:'Chicken Biryani',desc:'Aromatic basmati with spices',img:'https://images.unsplash.com/photo-1604908177525-9d2b3f0f9f0a',priceFull:260,priceHalf:140},
+      {id:4,name:'Chicken 65',desc:'Crispy spicy starter',img:'https://images.unsplash.com/photo-1589308078054-8323b2d5d6c4',priceFull:220,priceHalf:120},
+      {id:5,name:'Grilled Chicken Sandwich',desc:'Soft bun with smoky chicken',img:'https://images.unsplash.com/photo-1550547660-d9450f859349',priceFull:180,priceHalf:100},
+      {id:6,name:'Chicken Lollipop',desc:'Finger food, deep fried',img:'https://images.unsplash.com/photo-1604908177529-3c0f0449d6b1',priceFull:200,priceHalf:110}
+    ];
+
+    const cart = {};
+    const DELIVERY_CHARGE = 50; // default delivery
+    const TAX_RATE = 0.05;
+
+    function formatINR(n){ return '₹'+n.toFixed(2); }
+
+    function renderMenu(){
+      const menu = document.getElementById('menu');
+      menu.innerHTML = '';
+      // create rows of 3
+      let row;
+      menuData.forEach((item, idx)=>{
+        if(idx%3===0){ row = document.createElement('div'); row.className='menu-row'; menu.appendChild(row); }
+        const col = document.createElement('div');
+        col.className='menu-item';
+        col.innerHTML = `
+          <div class="thumb"><img src="${item.img}" alt="${item.name}"></div>
+          <div class="meta">
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Full: ${formatINR(item.priceFull)} • Half: ${formatINR(item.priceHalf)}</div>
+          </div>
+          <div class="controls">
+            <div class="price" id="price-${item.id}">${formatINR(item.priceFull)}</div>
+            <div class="options">
+              <select class="select" id="size-${item.id}" onchange="onSizeChange(${item.id})"><option value="full">Full</option><option value="half">Half</option></select>
+            </div>
+            <div style="margin-top:8px" class="qty">
+              <button onclick="decrease(${item.id})">-</button>
+              <input id="qty-${item.id}" type="number" value="0" min="0" style="width:46px;padding:6px;border-radius:8px;border:1px solid #e6e9ef;text-align:center" onchange="updateQty(${item.id})">
+              <button onclick="increase(${item.id})">+</button>
+            </div>
+            <div style="margin-top:8px;text-align:right">
+              <button class="btn secondary" onclick="addToCart(${item.id})">Add</button>
+            </div>
+          </div>
+        `;
+        row.appendChild(col);
+      });
+    }
+
+    function onSizeChange(id){
+      const size = document.getElementById(`size-${id}`).value;
+      const item = menuData.find(m=>m.id===id);
+      document.getElementById(`price-${id}`).innerText = formatINR(size==='full'?item.priceFull:item.priceHalf);
+    }
+
+    function increase(id){
+      const q = document.getElementById(`qty-${id}`);
+      q.value = Number(q.value)+1;
+      updateQty(id);
+    }
+    function decrease(id){
+      const q = document.getElementById(`qty-${id}`);
+      q.value = Math.max(0, Number(q.value)-1);
+      updateQty(id);
+    }
+
+    function updateQty(id){
+      const qty = Number(document.getElementById(`qty-${id}`).value);
+      if(qty<=0){ delete cart[id]; } else {
+        const size = document.getElementById(`size-${id}`).value;
+        const item = menuData.find(m=>m.id===id);
+        const price = size==='full'?item.priceFull:item.priceHalf;
+        cart[id] = { ...item, qty, size, unitPrice:price };
+      }
+      refreshSummary();
+    }
+
+    function addToCart(id){
+      const q = Number(document.getElementById(`qty-${id}`).value);
+      if(q<=0){ alert('Set quantity first'); return; }
+      updateQty(id);
+      alert('Added to cart');
+    }
+
+    function refreshSummary(){
+      let itemsCount = 0, subtotal=0;
+      Object.values(cart).forEach(c=>{ itemsCount += c.qty; subtotal += c.qty * c.unitPrice });
+      const onlineDelivery = document.getElementById('onlineDelivery').checked;
+      const firstOrderFree = document.getElementById('firstOrderFree').checked;
+      let delivery = 0;
+      if(onlineDelivery){
+        // apply free delivery for first order if there is at least 1 item
+        if(itemsCount>0 && firstOrderFree){ delivery = 0; }
+        else if(itemsCount>0){ delivery = DELIVERY_CHARGE; }
+      }
+      const tax = (subtotal + delivery) * TAX_RATE;
+      const total = subtotal + delivery + tax;
+
+      document.getElementById('itemsCount').innerText = itemsCount;
+      document.getElementById('subtotal').innerText = formatINR(subtotal);
+      document.getElementById('deliveryCharge').innerText = formatINR(delivery);
+      document.getElementById('tax').innerText = formatINR(tax);
+      document.getElementById('total').innerText = formatINR(total);
+    }
+
+    function resetCart(){
+      Object.keys(cart).forEach(k=>delete cart[k]);
+      menuData.forEach(m=>{ document.getElementById(`qty-${m.id}`).value = 0; document.getElementById(`size-${m.id}`).value='full'; document.getElementById(`price-${m.id}`).innerText = formatINR(m.priceFull); });
+      refreshSummary();
+    }
+
+    // seat booking
+    function openSeatModal(){ document.getElementById('seatModal').classList.add('open'); }
+    function closeSeatModal(){ document.getElementById('seatModal').classList.remove('open'); }
+    function confirmBooking(){
+      const name = document.getElementById('nameBooking').value || 'Guest';
+      const phone = document.getElementById('phoneBooking').value || 'N/A';
+      const when = document.getElementById('dateBooking').value || 'ASAP';
+      const people = document.getElementById('peopleBooking').value;
+      closeSeatModal();
+      alert(`Thanks ${name}! Your table for ${people} is booked at ${when}. We'll call ${phone} if needed.`);
+    }
+
+    function placeOrder(){
+      const payment = document.querySelector('input[name="pay"]:checked').value;
+      let itemsCount = 0, subtotal=0;
+      Object.values(cart).forEach(c=>{ itemsCount += c.qty; subtotal += c.qty * c.unitPrice });
+      if(itemsCount===0){ alert('Cart is empty — add some items first.'); return; }
+
+      // compute delivery and total
+      const onlineDelivery = document.getElementById('onlineDelivery').checked;
+      const firstOrderFree = document.getElementById('firstOrderFree').checked;
+      let delivery = 0; if(onlineDelivery){ if(firstOrderFree) delivery=0; else delivery=DELIVERY_CHARGE; }
+      const tax = (subtotal + delivery) * TAX_RATE;
+      const total = subtotal + delivery + tax;
+
+      if(payment==='online'){
+        // show simple mock payment prompt
+        const proceed = confirm(`You will be redirected to online payment for ${formatINR(total)}. Simulate payment now?`);
+        if(!proceed) return;
+        // simulate success
+        alert('Payment successful. Your order is confirmed and will be delivered soon.');
+      } else {
+        alert('Order placed with Cash on Delivery. Please keep the exact amount ready.');
+      }
+
+      // after order success, mark first order free as used (disable)
+      document.getElementById('firstOrderFree').checked = false;
+      document.getElementById('firstOrderFree').disabled = true;
+
+      resetCart();
+    }
+
+    // initialise
+    renderMenu();
+    refreshSummary();
+
+    // small UX: change payment fields when selecting online/cash
+    document.querySelectorAll('input[name="pay"]').forEach(r=>r.addEventListener('change',()=>{
+      const paymentFields = document.getElementById('paymentFields');
+      if(document.querySelector('input[name="pay"]:checked').value==='online'){
+        paymentFields.innerHTML = `<div style="margin-top:8px"><input placeholder=\"Card number\" style=\"width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef\"><div style=\"display:flex;gap:8px;margin-top:8px\"><input placeholder=\"MM/YY\" style=\"flex:1;padding:8px;border-radius:8px;border:1px solid #e6e9ef\"><input placeholder=\"CVV\" style=\"width:80px;padding:8px;border-radius:8px;border:1px solid #e6e9ef\"></div></div>`;
+      } else { paymentFields.innerHTML = `<div style="margin-top:6px;color:var(--muted)">You chose Cash on Delivery. Pay at doorstep.</div>` }
+    }));
+
+  </script>
+</body>
+</html>
